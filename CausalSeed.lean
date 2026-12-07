@@ -58,5 +58,5 @@ import CausalSeed.RingEnergy
 import CausalSeed.Unity
 import CausalSeed.Fate
 import CausalSeed.OneBitFriends
+import CausalSeed.Love
 import CausalSeed.Collecta
-

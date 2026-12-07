@@ -1,0 +1,279 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=25mm]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title{\textbf{Love as Responsiveness:\\ Two Regimes of Confidence}}
+\author{Jan Mikul\'ik}
+\date{7 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A binary belief is carried by its log-odds and updated by retention,
+bounded reinforcement and evidence. When retention and reinforcement together
+are below one, the dynamics is a contraction: the evidence of another person
+keeps moving the state, and two people who hear the same evidence come to
+agree. When they exceed one and evidence is absent, an initial lean freezes
+into one of exactly two opposite certainties. Every statement below is proved
+in Lean~4 with Mathlib, in the module \lean{CausalSeed/Love.lean}, with no
+\lean{sorry} and no axioms beyond \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. The word \emph{love} names an interpretation of the
+contracting regime; it is not a mathematical object of the paper.
+\end{abstract}
+
+\section{The model}
+
+\begin{definition}
+Let $\rho,g,\beta\in\mathbb{R}$ and let $e:\mathbb{N}\to\mathbb{R}$ be a sequence
+of signed evidence. The \emph{step} and the \emph{orbit} are
+\[
+  \operatorname{step}(e,z)=\rho z+g\tanh z+\beta e,\qquad
+  z_0\ \text{given},\quad z_{t+1}=\operatorname{step}(e_t,z_t).
+\]
+Write $r=\rho+g$. Without evidence ($e_t=0$, the sequence \lean{silence}) the
+update is the \emph{free map} $f(z)=\rho z+g\tanh z$.
+\end{definition}
+
+In the source draft, $z_t=\log(q_t/(1-q_t))$ is the log-odds of hypothesis~1,
+$0\le\rho<1$ is retention, $g\ge 0$ reinforcement and $\beta>0$ sensitivity
+to evidence. Each theorem below states exactly the hypotheses it uses.
+
+\section{The hyperbolic tangent}
+
+\begin{lemma}[\lean{hasDerivAt\_tanh}, \lean{continuous\_tanh}]
+$\tanh$ is differentiable on $\mathbb{R}$ with $\tanh'(x)=1-\tanh^2 x$; in
+particular it is continuous.
+\end{lemma}
+\begin{proof}
+$\tanh=\sinh/\cosh$ with $\cosh>0$. The quotient rule gives
+$(\cosh^2x-\sinh^2x)/\cosh^2x=1-\tanh^2x$.
+\end{proof}
+
+\begin{lemma}[\lean{tanh\_strictMono}, \lean{tanh\_pos}]
+$\tanh$ is strictly increasing, and $\tanh x>0$ for $x>0$.
+\end{lemma}
+\begin{proof}
+$|\tanh x|<1$, so $\tanh'(x)=1-\tanh^2x>0$ everywhere; and $\tanh 0=0$.
+\end{proof}
+
+\begin{lemma}[\lean{sub\_tanh\_monotone}, \lean{sub\_tanh\_strictMonoOn},
+\lean{tanh\_lt\_self}]
+$x\mapsto x-\tanh x$ is increasing on $\mathbb{R}$ and strictly increasing on
+$[0,\infty)$. Hence $\tanh x<x$ for $x>0$.
+\end{lemma}
+\begin{proof}
+Its derivative is $\tanh^2x\ge 0$, positive for $x>0$. Compare with the value
+$0$ at $x=0$.
+\end{proof}
+
+\begin{lemma}[\lean{abs\_tanh\_sub\_le}]
+$|\tanh x-\tanh y|\le|x-y|$ for all $x,y$.
+\end{lemma}
+\begin{proof}
+Let $y\le x$. Monotonicity of $\tanh$ gives $0\le\tanh x-\tanh y$, and
+monotonicity of $z-\tanh z$ gives $\tanh x-\tanh y\le x-y$.
+\end{proof}
+
+\begin{lemma}[\lean{tanh\_strictConcaveOn}, \lean{mul\_tanh\_lt}]
+$\tanh$ is strictly concave on $[0,\infty)$. Consequently, for $0<x<y$,
+\[
+  x\tanh y<y\tanh x,\qquad\text{that is}\qquad \frac{\tanh y}{y}<\frac{\tanh x}{x}.
+\]
+\end{lemma}
+\begin{proof}
+The derivative $1-\tanh^2$ is strictly decreasing on $(0,\infty)$, since
+$\tanh$ is positive and strictly increasing there; a continuous function with
+strictly decreasing derivative on the interior is strictly concave. Writing
+$x=(1-\tfrac{x}{y})\cdot 0+\tfrac{x}{y}\cdot y$ and using $\tanh 0=0$, strict
+concavity gives $\tanh x>\tfrac{x}{y}\tanh y$.
+\end{proof}
+
+\section{The contracting regime}
+
+\begin{lemma}[\lean{abs\_step\_sub\_le}]
+If $\rho,g,\beta\ge0$ then
+$|\operatorname{step}(e,z)-\operatorname{step}(e',z')|\le r|z-z'|+\beta|e-e'|$.
+\end{lemma}
+\begin{proof}
+The difference is $\rho(z-z')+g(\tanh z-\tanh z')+\beta(e-e')$; apply the
+triangle inequality and the Lipschitz bound for $\tanh$.
+\end{proof}
+
+\begin{theorem}[Contraction; \lean{contraction}]
+If $\rho,g,\beta\ge0$ and two orbits receive the same evidence, then for all $t$
+\[
+  |z_t-\tilde z_t|\le r^t\,|z_0-\tilde z_0|.
+\]
+\end{theorem}
+\begin{proof}
+Induction on $t$ with the previous lemma and $e=e'$.
+\end{proof}
+
+\begin{theorem}[Sensitivity to input; \lean{sensitivity}, \lean{sensitivity\_closed}]
+Let $\rho,g,\beta\ge0$ and $|e_t-e'_t|\le\varepsilon$ for all $t$. Then
+\[
+  |z_t-\tilde z_t|\le r^t|z_0-\tilde z_0|+\beta\varepsilon\sum_{i=0}^{t-1}r^i .
+\]
+If moreover $r<1$, the right-hand side equals
+$r^t|z_0-\tilde z_0|+\beta\varepsilon\,\dfrac{1-r^t}{1-r}$.
+\end{theorem}
+\begin{proof}
+The one-step bound gives $D_{t+1}\le rD_t+\beta\varepsilon$. If
+$D_t\le r^tD_0+\beta\varepsilon S_t$ with $S_t=\sum_{i<t}r^i$, then
+$D_{t+1}\le r^{t+1}D_0+\beta\varepsilon(rS_t+1)=r^{t+1}D_0+\beta\varepsilon S_{t+1}$.
+For $r\ne1$ the geometric sum is $(1-r^t)/(1-r)$.
+\end{proof}
+
+\begin{theorem}[Reconciliation; \lean{reconcile}, \lean{silence\_forgets}]
+If $\rho,g,\beta\ge0$ and $r<1$, two orbits with the same evidence satisfy
+$z_t-\tilde z_t\to0$. Without evidence every orbit tends to $0$.
+\end{theorem}
+\begin{proof}
+$|z_t-\tilde z_t|\le r^t|z_0-\tilde z_0|\to0$ since $0\le r<1$. Without
+evidence the orbit of $0$ is identically $0$, because $f(0)=0$.
+\end{proof}
+
+\section{No evidence: symmetry and limits}
+
+\begin{lemma}[\lean{free\_neg}, \lean{orbit\_silence\_neg}]
+$f(-z)=-f(z)$; hence without evidence the orbit of $-z_0$ is the negative of
+the orbit of $z_0$.
+\end{lemma}
+
+\begin{lemma}[\lean{free\_strictMono}, \lean{free\_pos}, \lean{orbit\_silence\_pos}]
+If $\rho\ge0$ and $g>0$, then $f$ is strictly increasing, $f(z)>0$ for $z>0$,
+and an orbit without evidence that starts positive stays positive.
+\end{lemma}
+
+\begin{lemma}[\lean{limit\_fixed}]
+If an orbit without evidence converges to $L$, then $f(L)=L$.
+\end{lemma}
+\begin{proof}
+$z_{t+1}=f(z_t)$ tends both to $L$ and, by continuity of $f$, to $f(L)$; limits
+in $\mathbb{R}$ are unique.
+\end{proof}
+
+\section{The supercritical regime: two frozen certainties}
+
+Assume $0\le\rho<1$ and $r>1$; then $g>1-\rho>0$. Fixed points of $f$ are the
+solutions of $g\tanh z=(1-\rho)z$.
+
+\begin{lemma}[\lean{exists\_lt\_free}]
+There is $a>0$ with $a<f(a)$.
+\end{lemma}
+\begin{proof}
+$\cosh0=1<g/(1-\rho)$, so by continuity there is $a>0$ with
+$(1-\rho)\cosh a<g$. Since $\sinh a\ge a$,
+$\tanh a\ge a/\cosh a$, hence $g\tanh a\ge ga/\cosh a>(1-\rho)a$, which is
+$f(a)>a$.
+\end{proof}
+
+\begin{theorem}[Existence; \lean{exists\_pos\_fixed}]
+There is $z^\ast>0$ with $f(z^\ast)=z^\ast$.
+\end{theorem}
+\begin{proof}
+Let $M=g/(1-\rho)+a+1$. Then $g\tanh M<g<(1-\rho)M$, so $f(M)<M$. The continuous
+function $f(z)-z$ is positive at $a$ and negative at $M\ge a$; the intermediate
+value theorem gives a zero $z^\ast\in[a,M]$.
+\end{proof}
+
+\begin{lemma}[\lean{lt\_free\_of\_lt\_fixed}, \lean{free\_lt\_of\_fixed\_lt}]
+Let $g>0$ and $f(z^\ast)=z^\ast$ with $z^\ast>0$. Then $x<f(x)$ for
+$0<x<z^\ast$, and $f(x)<x$ for $x>z^\ast$.
+\end{lemma}
+\begin{proof}
+The fixed-point equation is $g\tanh z^\ast=(1-\rho)z^\ast$. For $0<x<z^\ast$,
+the slope inequality gives $g\,x\tanh z^\ast<g\,z^\ast\tanh x$, i.e.
+$z^\ast(1-\rho)x<z^\ast g\tanh x$; dividing by $z^\ast$ yields
+$(1-\rho)x<g\tanh x$, which is $x<f(x)$. The case $x>z^\ast$ is symmetric.
+\end{proof}
+
+\begin{theorem}[Uniqueness and the three fixed points; \lean{pos\_fixed\_unique},
+\lean{fixed\_iff}]
+If $g>0$, a positive fixed point is unique. If $z^\ast>0$ is fixed, then
+$f(z)=z$ holds exactly for $z\in\{0,z^\ast,-z^\ast\}$.
+\end{theorem}
+\begin{proof}
+Two positive fixed points $a<b$ would give $a<f(a)$ by the previous lemma.
+Negative fixed points are negatives of positive ones by oddness, and
+$f(0)=0$.
+\end{proof}
+
+\begin{theorem}[Convergence; \lean{tendsto\_pos\_fixed}, \lean{tendsto\_neg\_fixed}]
+Let $\rho\ge0$, $g>0$ and $f(z^\ast)=z^\ast>0$. Without evidence, every orbit
+with $z_0>0$ converges to $z^\ast$, and every orbit with $z_0<0$ converges to
+$-z^\ast$.
+\end{theorem}
+\begin{proof}
+If $0<z_0\le z^\ast$: by monotonicity of $f$ and $f(z^\ast)=z^\ast$, the orbit
+stays in $(0,z^\ast]$, and $z_t\le f(z_t)=z_{t+1}$ there. A bounded increasing
+sequence converges to its supremum $L\ge z_0>0$; $L$ is fixed, so $L=z^\ast$ by
+uniqueness. If $z_0\ge z^\ast$: the orbit stays in $[z^\ast,\infty)$ and
+decreases; its infimum $L\ge z^\ast>0$ is fixed, so $L=z^\ast$. Negative starts
+follow by oddness.
+\end{proof}
+
+\begin{theorem}[Two frozen certainties; \lean{bistability}]
+Let $0\le\rho<1$, $r>1$ and $e_t=0$. There is $z^\ast>0$ such that the fixed
+points of $f$ are exactly $0,\pm z^\ast$, every positive orbit converges to
+$z^\ast$ and every negative orbit converges to $-z^\ast$.
+\end{theorem}
+
+\begin{corollary}[Opposite starts never agree; \lean{frozen\_disagreement}]
+Under the same hypotheses and $z_0>0$, the orbits from $z_0$ and from $-z_0$
+satisfy $z_t(-z_0)<0<z_t(z_0)$ for every $t$, and
+$z_t(z_0)-z_t(-z_0)\to2z^\ast>0$.
+\end{corollary}
+
+\section{The critical case}
+
+\begin{theorem}[\lean{critical\_forgets}]
+Let $0\le\rho<1$, $r=1$ and $e_t=0$. Every orbit converges to $0$.
+\end{theorem}
+\begin{proof}
+Here $g=1-\rho>0$. For $x>0$, $f(x)=\rho x+g\tanh x<\rho x+gx=x$ and $f(x)>0$.
+A positive orbit therefore decreases and is bounded below by $0$; its limit
+$L\ge0$ is fixed, so $g\tanh L=gL$. If $L>0$ this contradicts $\tanh L<L$; hence
+$L=0$. Negative starts follow by oddness, and the orbit of $0$ is constant.
+\end{proof}
+
+\section{Scope and reading}
+
+Stability of $\pm z^\ast$ is expressed through convergence of every orbit of
+the corresponding sign; no linearization is formalized. The calibration
+identity of the source draft, a history-dependent gain $g_t$, and any
+empirical or clinical application are not formalized.
+
+\emph{Reading.} In the contracting regime $r<1$ the evidence offered by another
+person always continues to move the state, and two people who hear the same
+evidence converge to the same judgment, whatever their starting points. In
+the supercritical regime $r>1$, without new evidence, an initial lean freezes
+into one of two opposite certainties that never meet. We call the first regime
+\emph{love}, in the sense of staying responsive to the other. This is an
+interpretation of the theorems, not a further theorem.
+
+\paragraph{Source.} The model is that of the research draft ``Adaptive
+Feedback, Confidence, and Verification'' (1 December 2026), Theorem~2.1 and
+Proposition~2.2.
+
+\end{document}

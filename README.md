@@ -1730,6 +1730,66 @@ $`\mathrm{causalMin}`$. The equality $`L(T)=C(T)=1`$ on the two-friend tree is
 the earlier theorem of `ManyFriends.lean`. Not formalized: a general tree, and
 the greedy overhead. The prose argument is in `notes/OneBitFriends.tex`.
 
+### XV. Love as responsiveness: two regimes of confidence
+
+A binary belief is carried by its log-odds $`z_t`$. With retention
+$`0\le\rho<1`$, reinforcement $`g\ge 0`$, evidence sensitivity $`\beta>0`$ and
+signed evidence $`e_t`$, the state is updated by
+$`z_{t+1}=\rho z_t+g\tanh z_t+\beta e_t`$; write $`r=\rho+g`$. Without evidence
+the update is the odd map $`f(z)=\rho z+g\tanh z`$. Throughout, $`\tanh`$ is shown
+from first principles to have derivative $`1-\tanh^2`$, to be strictly
+increasing, $`1`$-Lipschitz, below the identity on $`(0,\infty)`$ and strictly
+concave on $`[0,\infty)`$.
+
+**Theorem 73 (contraction).** For $`\rho,g,\beta\ge 0`$, two runs that receive
+the same evidence sequence satisfy $`|z_t-\tilde z_t|\le r^t\,|z_0-\tilde z_0|`$
+for every $`t`$. If the two evidence sequences differ by at most $`\varepsilon`$
+at every step, then
+$`|z_t-\tilde z_t|\le r^t|z_0-\tilde z_0|+\beta\varepsilon\sum_{i<t}r^i`$, and for
+$`r<1`$ this is $`r^t|z_0-\tilde z_0|+\beta\varepsilon\,(1-r^t)/(1-r)`$.
+
+**Theorem 74 (reconciliation).** If $`r<1`$, two runs that receive the same
+evidence converge to each other, $`z_t-\tilde z_t\to 0`$, whatever their starting
+states. In particular, without evidence every orbit tends to $`0`$.
+
+**Theorem 75 (two frozen certainties).** Let $`0\le\rho<1`$, $`r>1`$ and
+$`e_t=0`$. There is $`z^\ast>0`$ such that the fixed points of $`f`$ are exactly
+$`0`$, $`z^\ast`$ and $`-z^\ast`$. Every orbit with $`z_0>0`$ converges to
+$`z^\ast`$, and every orbit with $`z_0<0`$ converges to $`-z^\ast`$. Runs started
+at $`z_0>0`$ and at $`-z_0`$ stay strictly positive and strictly negative at every
+step, and their difference tends to $`2z^\ast>0`$.
+
+**Theorem 76 (the critical case).** Let $`0\le\rho<1`$, $`r=1`$ and $`e_t=0`$.
+Every orbit converges to $`0`$.
+
+Lean:
+- [`Love.hasDerivAt_tanh`](CausalSeed/Love.lean), [`Love.tanh_strictMono`](CausalSeed/Love.lean), [`Love.abs_tanh_sub_le`](CausalSeed/Love.lean), [`Love.tanh_lt_self`](CausalSeed/Love.lean), [`Love.tanh_strictConcaveOn`](CausalSeed/Love.lean), [`Love.mul_tanh_lt`](CausalSeed/Love.lean)
+- [`Love.abs_step_sub_le`](CausalSeed/Love.lean), [`Love.contraction`](CausalSeed/Love.lean), [`Love.sensitivity`](CausalSeed/Love.lean), [`Love.sensitivity_closed`](CausalSeed/Love.lean)
+- [`Love.reconcile`](CausalSeed/Love.lean), [`Love.silence_forgets`](CausalSeed/Love.lean)
+- [`Love.exists_pos_fixed`](CausalSeed/Love.lean), [`Love.pos_fixed_unique`](CausalSeed/Love.lean), [`Love.fixed_iff`](CausalSeed/Love.lean), [`Love.tendsto_pos_fixed`](CausalSeed/Love.lean), [`Love.tendsto_neg_fixed`](CausalSeed/Love.lean), [`Love.bistability`](CausalSeed/Love.lean), [`Love.frozen_disagreement`](CausalSeed/Love.lean)
+- [`Love.critical_forgets`](CausalSeed/Love.lean)
+
+Theorem 75 is proved through strict concavity of $`\tanh`$ on $`[0,\infty)`$:
+slopes from the origin decrease, so $`f(z)-z`$ is positive below a positive fixed
+point and negative above it, and a bounded monotone orbit converges to a fixed
+point. Existence of $`z^\ast`$ uses $`\sinh z\ge z`$, continuity of $`\cosh`$ at
+$`0`$ and the intermediate value theorem. The hypothesis $`\rho<1`$ is used in
+Theorems 75 and 76; Theorems 73 and 74 assume only nonnegative coefficients,
+together with $`r<1`$ where stated.
+Stability of $`\pm z^\ast`$ is expressed through convergence of all orbits of
+the corresponding sign; no linearization is formalized. Not formalized: the
+calibration identity, the history-dependent gain $`g_t`$, and any empirical or
+clinical claim.
+
+The name of the module records a reading, not a theorem. In the contracting
+regime the other person's evidence always continues to move the state, and two
+people who hear the same evidence come to agree (Theorem 74). In the
+supercritical regime, without new evidence, an initial lean freezes into one of
+two opposite certainties that never meet (Theorem 75). The model is the
+confidence dynamics of the research draft "Adaptive Feedback, Confidence, and
+Verification" (1 December 2026, Theorem 2.1 and Proposition 2.2). The full
+mathematics is in `notes/Love.tex`.
+
 ## Verification
 
 The development is the import closure of
@@ -1762,12 +1822,12 @@ defining module is `CausalSeed.*` and computes its axioms with `collectAxioms`.
 Auto-generated declarations (equation lemmas, `sizeOf_spec`, injectivity lemmas,
 instances) are excluded.
 
-[`AXIOMS.txt`](AXIOMS.txt) records the result of the 27 November audit of the
-`Main` import closure. All **2747** theorems in those 117 project modules depend only
+[`AXIOMS.txt`](AXIOMS.txt) records the result of the 7 December audit of the
+`Main` import closure. All **2787** theorems in those 118 project modules depend only
 on `propext`, `Classical.choice` and `Quot.sound`; 36 depend on no axiom. No theorem
 uses `sorryAx`, that build reports no `sorry` or `admit`, and the project declares no
 `axiom`. The closure includes `Vanishing`, `VanishingBridge`, `GoldenSphere`,
-`RingEnergy`, `Unity`, `Fate`, `ExactDecoding` and `OneBitFriends`.
+`RingEnergy`, `Unity`, `Fate`, `ExactDecoding`, `OneBitFriends` and `Love`.
 
 The remaining modules imported by `CausalSeed.lean`, among them `LocalSeparation`,
 `CapacityScale`, `LoveMachine` and `Collecta`, build with `lake build`, contain no
@@ -1826,6 +1886,7 @@ All modules are in [`CausalSeed/`](CausalSeed); `Main.lean` imports them all.
 - `Probe`: policy extensions used by the lower bounds.
 - `ExactDecoding`: exact decoding of a prescribed seed; the Subset Sum and 3-Partition reductions and the entropy of their seeds.
 - `OneBitFriends`: the theorem of one bit and two friends; sufficiency, the necessity lower bound, and the anti-coupling obstruction.
+- `Love`: confidence dynamics with bounded reinforcement; contraction, sensitivity, reconciliation, the two frozen certainties and the critical case.
 
 **Couplings, penalty and rigidity**
 - `Penalty`: couplings, ordinary and causal optima, $`G_{\ast}`$, the penalized problem.

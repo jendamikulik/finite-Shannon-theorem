@@ -1790,6 +1790,108 @@ confidence dynamics of the research draft "Adaptive Feedback, Confidence, and
 Verification" (1 December 2026, Theorem 2.1 and Proposition 2.2). The full
 mathematics is in `notes/Love.tex`.
 
+### XVI. One seed and the observable loop
+
+The companion note "One Seed and the Observable Loop" (7 December 2026) reads a
+torus diagram causally: a clock advancing around a rim, a nucleus that seeds
+the observable records, a map that forgets distinctions, and a pinched region
+where distinct descriptions coincide. The note's clock, identifiability and
+reachability arguments are formalized here. The diagram recalls the Gateway
+Process material circulated online; the caption accompanying that picture,
+about an officially demonstrated simulation and a method of controlling it, is
+not supported by the archival record and plays no role below. The names black
+hole (the record map $`M\mapsto R(M)`$) and white hole (the forward decoder)
+are mnemonic labels without a gravitational content.
+
+Histories are lists of action-response rounds. For a deterministic adaptive
+policy the exit probability within $`k`$ rounds is defined by first-step
+recursion on histories stopped upon first exit. Laws are real functions on
+finite types; the pseudometric ranges over a finite nonempty set of policies.
+
+**Theorem 77 (clock and record).** For $`q\ge 1`$ and any event sequence, the
+clock $`c(h)=|h|\bmod q`$ satisfies $`c(h_{t+q})=c(h_t)`$ while
+$`h_{t+q}\neq h_t`$. Attach a fixed hidden bit $`b`$ to the history. The two
+models $`b=0`$ and $`b=1`$ are distinct and have identical clock-only records,
+so no function of the clock-only record returns $`b`$; one readout of $`b`$
+separates them.
+
+**Theorem 78 (observable recoverability).** For any record map
+$`R:\mathcal M\to\mathcal R`$ and any property $`Q`$ with values in a nonempty
+type, $`Q=g\circ R`$ for some $`g`$ if and only if $`Q`$ is constant on every
+fiber of $`R`$.
+
+**Theorem 79 (the distinguishability pseudometric).** Let
+$`d_{TV}(p,q)=\tfrac12\sum_z|p(z)-q(z)|`$ and
+$`d(M,M')=\max_\pi d_{TV}(P^M_\pi,P^{M'}_\pi)`$. Then $`d\ge 0`$,
+$`d(M,M')=d(M',M)`$, $`d(M,M)=0`$, $`d(M,M'')\le d(M,M')+d(M',M'')`$, and
+$`d(M,M')=0`$ exactly when the two models have the same family of transcript
+laws. For two laws $`p,q`$ with equal priors, the maximum-likelihood rule
+succeeds with probability $`\tfrac12\sum_z\max(p(z),q(z))=(1+d_{TV}(p,q))/2`$,
+and no outcome-wise rule, deterministic or randomized, does better. If
+$`d(M,M')=0`$, every rule succeeds with probability exactly $`1/2`$ under every
+policy.
+
+**Theorem 80 (lighting the branches).** Mark the root at time $`0`$ and, from
+each marked history, all children reached by an admitted action and a response
+of positive probability. The histories marked at time $`t`$ are exactly the
+retained histories of length $`t`$. If some layer meets the outside of $`U`$,
+the first such layer $`t^\ast`$ contains a retained history outside $`U`$ all
+of whose proper prefixes lie in $`U`$, and every retained history outside
+$`U`$ has length at least $`t^\ast`$.
+
+**Theorem 81 (the exit value).** Let $`V_0(h)=\mathbf 1\{h\notin U\}`$ and,
+with $`k+1`$ rounds remaining, $`V_{k+1}(h)=1`$ outside $`U`$,
+$`V_{k+1}(h)=\max_{a\in A(h)}\sum_y K(y\mid h,a)\,V_k(hay)`$ inside $`U`$, and
+$`0`$ inside $`U`$ when $`A(h)`$ is empty. With nonnegative kernels, no
+admissible deterministic adaptive policy exits with probability above $`V`$,
+and the greedy policy for horizon $`N`$ attains $`V_k(h)`$ at every history with
+$`|h|+k=N`$; hence $`V_N`$ at the root is the optimal exit probability by time
+$`N`$. The value is positive exactly when the outside is reachable along
+admitted actions and positive-probability responses, equivalently when a
+retained history of length at most $`k`$ lies outside $`U`$. If the root value
+is $`1`$, the greedy policy exits with probability $`1`$. With normalized
+kernels, $`0\le V\le 1`$.
+
+**Theorem 82 (two grooves with the same laws).** Two first actions each exit
+with probability $`1/2`$. Every exact seed has entropy at least one bit. The
+fair bit $`S`$ with the shared realization $`(S,S)`$ and with the anti
+realization $`(S,1-S)`$ is exact, with entropy one; the probability that at
+least one branch exits is $`1/2`$ and $`1`$ respectively. A policy without
+access to $`S`$, choosing its action with any weights, exits with probability
+$`1/2`$ under either realization. The individual action laws therefore do not
+determine the union event.
+
+**Theorem 83 (feedback inside the loop).** If the evidence stream of the
+confidence update of Section XV is a function of one record $`r`$, the whole
+belief trajectory is a function of $`r`$ and $`z_0`$. For two models with
+possibly different seeds and record maps but equal record laws, every event on
+whole belief trajectories has the same probability. Two readers of the same
+record with different initial states converge when $`\rho+g<1`$.
+
+Lean:
+- [`ObservableLoop.clock_returns_record_grows`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.clockRecord_same`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.hiddenModel_ne`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.hidden_bit_not_recoverable`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.hidden_bit_recoverable`](CausalSeed/ObservableLoop.lean)
+- [`ObservableLoop.recoverable_iff`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.recoverable_on_range_iff`](CausalSeed/ObservableLoop.lean)
+- [`ObservableLoop.tv_nonneg`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.tv_comm`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.tv_self`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.tv_triangle`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.tv_eq_zero_iff`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.dist_nonneg`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.dist_comm`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.dist_self`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.dist_triangle`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.dist_eq_zero_iff`](CausalSeed/ObservableLoop.lean)
+- [`ObservableLoop.success_le_max`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.success_mlRule`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.half_sum_max`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.optimal_success`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.collapse_half`](CausalSeed/ObservableLoop.lean)
+- [`ObservableLoop.retained_append_iff`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.mem_layer_iff`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.retained_take`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.shortest_exit`](CausalSeed/ObservableLoop.lean)
+- [`ObservableLoop.value_nonneg`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.value_le_one`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.exitProb_le_value`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.greedy_admissible`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.greedy_attains`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.value_optimal`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.value_pos_iff`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.reach_iff_retained`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.value_pos_iff_exit_history`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.greedy_exits_surely`](CausalSeed/ObservableLoop.lean)
+- [`ObservableLoop.groove_entropy_ge`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.sharedGroove_exact`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.antiGroove_exact`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.unionExit_shared`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.unionExit_anti`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.blind_policy_exit`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.two_grooves`](CausalSeed/ObservableLoop.lean)
+- [`ObservableLoop.belief`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.eventProb_eq`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.belief_law_eq`](CausalSeed/ObservableLoop.lean), [`ObservableLoop.same_record_reconcile`](CausalSeed/ObservableLoop.lean)
+
+Theorem 82 reuses the fair bit, its entropy and the first-reply lower bound of
+`OneBitFriends.lean`; Theorem 78 in range form is
+`GoldenSphere.factors_through_iff`; Theorem 83 uses the update and the
+contraction theorem of `Love.lean`. The exit probability of a policy is the
+first-step recursion; its identification with the path-product law
+$`P_\pi(h_N)=\prod_t K(y_t\mid h_t,\pi(h_t))`$ is not restated in Lean. The
+optimal-success statement concerns outcome-wise rules for one fixed policy.
+Proposition 1 and the finite causal Shannon sandwich of the note are the
+existing Theorems 1–3 of Section I and are not restated. Not formalized: the
+GoldenSphere care
+condition on admitted actions, which enters here only through the abstract
+sets $`A(h)`$; any physical or gravitational interpretation. The full
+mathematics is in `notes/ObservableLoop.tex`.
+
 ## Verification
 
 The development is the import closure of
@@ -1823,11 +1925,12 @@ Auto-generated declarations (equation lemmas, `sizeOf_spec`, injectivity lemmas,
 instances) are excluded.
 
 [`AXIOMS.txt`](AXIOMS.txt) records the result of the 7 December audit of the
-`Main` import closure. All **2787** theorems in those 118 project modules depend only
-on `propext`, `Classical.choice` and `Quot.sound`; 36 depend on no axiom. No theorem
+`Main` import closure. All **2848** theorems in those 119 project modules depend only
+on `propext`, `Classical.choice` and `Quot.sound`; 38 depend on no axiom. No theorem
 uses `sorryAx`, that build reports no `sorry` or `admit`, and the project declares no
 `axiom`. The closure includes `Vanishing`, `VanishingBridge`, `GoldenSphere`,
-`RingEnergy`, `Unity`, `Fate`, `ExactDecoding`, `OneBitFriends` and `Love`.
+`RingEnergy`, `Unity`, `Fate`, `ExactDecoding`, `OneBitFriends`, `Love` and
+`ObservableLoop`.
 
 The remaining modules imported by `CausalSeed.lean`, among them `LocalSeparation`,
 `CapacityScale`, `LoveMachine` and `Collecta`, build with `lake build`, contain no
@@ -1887,6 +1990,7 @@ All modules are in [`CausalSeed/`](CausalSeed); `Main.lean` imports them all.
 - `ExactDecoding`: exact decoding of a prescribed seed; the Subset Sum and 3-Partition reductions and the entropy of their seeds.
 - `OneBitFriends`: the theorem of one bit and two friends; sufficiency, the necessity lower bound, and the anti-coupling obstruction.
 - `Love`: confidence dynamics with bounded reinforcement; contraction, sensitivity, reconciliation, the two frozen certainties and the critical case.
+- `ObservableLoop`: clock and record, observable recoverability, the distinguishability pseudometric and optimal two-hypothesis success, lit branches and shortest exits, the exit value, two grooves, and feedback inside the loop.
 
 **Couplings, penalty and rigidity**
 - `Penalty`: couplings, ordinary and causal optima, $`G_{\ast}`$, the penalized problem.

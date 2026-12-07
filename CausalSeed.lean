@@ -59,4 +59,6 @@ import CausalSeed.Unity
 import CausalSeed.Fate
 import CausalSeed.OneBitFriends
 import CausalSeed.Love
+import CausalSeed.ObservableLoop
 import CausalSeed.Collecta
+

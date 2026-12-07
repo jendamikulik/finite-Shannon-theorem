@@ -1,0 +1,286 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=25mm]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+
+\title{\textbf{One Seed and the Observable Loop:\\ the Formal Layer}}
+\author{Jan Mikul\'ik}
+\date{7 December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+The companion note ``One Seed and the Observable Loop'' reads a torus diagram
+causally: a clock advancing around a rim, a nucleus that seeds the observable
+records, a map that forgets distinctions, and a pinched region where distinct
+descriptions coincide. Its clock, identifiability and reachability arguments
+were given in prose. Every statement below is now proved in Lean~4 with
+Mathlib, in \lean{CausalSeed/ObservableLoop.lean}, with no \lean{sorry} and no
+axioms beyond \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+The diagram recalls the Gateway Process material circulated online; the
+caption accompanying it, about an officially demonstrated simulation and a
+method of controlling it, is not supported by the archival record and plays
+no role here. The names \emph{black hole} (the record map) and \emph{white
+hole} (the forward decoder) are mnemonic labels.
+\end{abstract}
+
+\section{Clock and record}
+
+A history is a finite list of rounds. For an event sequence $e$, let $h_t$ be
+the list of its first $t$ events, and let $c(h)=|h|\bmod q$.
+
+\begin{theorem}[\lean{clock\_returns\_record\_grows}]
+For $q\ge1$ and every $t$, $c(h_{t+q})=c(h_t)$ and $h_{t+q}\ne h_t$.
+\end{theorem}
+\begin{proof}
+$|h_t|=t$ and $(t+q)\bmod q=t\bmod q$; histories of different lengths differ.
+\end{proof}
+
+A model with a hidden fixed bit has state $(b,h_t)$. The clock-only record is
+$t\mapsto c(h_t)$; the extended record also reads $b$.
+
+\begin{theorem}[\lean{clockRecord\_same}, \lean{hiddenModel\_ne},
+\lean{hidden\_bit\_not\_recoverable}, \lean{hidden\_bit\_recoverable}]
+The models $b=0$ and $b=1$ are distinct and have identical clock-only records;
+no function of the clock-only record returns $b$; the extended record returns
+$b$.
+\end{theorem}
+\begin{proof}
+The clock-only record does not depend on $b$. A recovering $g$ would give
+$0=g(R)=1$. The second component of the extended record is $b$.
+\end{proof}
+
+\section{Observable recoverability}
+
+\begin{theorem}[Theorem 2 of the note; \lean{recoverable\_iff},
+\lean{recoverable\_on\_range\_iff}]
+Let $R:\mathcal M\to\mathcal R$ and $Q:\mathcal M\to Z$ with $Z$ nonempty.
+Then $Q=g\circ R$ for some $g:\mathcal R\to Z$ if and only if $R(m)=R(m')$
+implies $Q(m)=Q(m')$.
+\end{theorem}
+\begin{proof}
+If $Q=g\circ R$, equal records give equal values. Conversely, on a record $r$
+in the image choose a preimage $m_r$ and set $g(r)=Q(m_r)$; off the image let
+$g$ take any value. Constancy on fibers gives $g(R(m))=Q(m)$. The range form
+is the earlier \lean{GoldenSphere.factors\_through\_iff}.
+\end{proof}
+
+\section{Distinguishability}
+
+For laws $p,q$ on a finite set put $\TV(p,q)=\tfrac12\sum_z|p(z)-q(z)|$. A
+model is a family $M=(P^M_\pi)_\pi$ of laws indexed by a finite nonempty set of
+policies, and
+\[
+  d(M,M')=\max_\pi \TV\bigl(P^M_\pi,P^{M'}_\pi\bigr).
+\]
+
+\begin{theorem}[\lean{dist\_nonneg}, \lean{dist\_comm}, \lean{dist\_self},
+\lean{dist\_triangle}, \lean{dist\_eq\_zero\_iff}]
+$d$ is a pseudometric, and $d(M,M')=0$ if and only if $M=M'$ as families of
+laws, that is, exactly on the fibers of the record map.
+\end{theorem}
+\begin{proof}
+Each property holds for $\TV$ term by term
+(\lean{tv\_nonneg}, \lean{tv\_comm}, \lean{tv\_self}, \lean{tv\_triangle}),
+and passes to the maximum. $\TV(p,q)=0$ forces $|p(z)-q(z)|=0$ for every $z$
+(\lean{tv\_eq\_zero\_iff}); $d=0$ forces this for every $\pi$.
+\end{proof}
+
+A rule $w:Z\to[0,1]$ guesses $p$ with probability $w(z)$ at outcome $z$; with
+equal priors its success is
+$\mathrm{succ}(w)=\tfrac12\sum_z\bigl(w(z)p(z)+(1-w(z))q(z)\bigr)$. The
+maximum-likelihood rule is $w^\ast(z)=\mathbf 1\{q(z)\le p(z)\}$.
+
+\begin{theorem}[\lean{success\_le\_max}, \lean{success\_mlRule},
+\lean{half\_sum\_max}, \lean{optimal\_success}]
+For probability laws $p,q$,
+$\mathrm{succ}(w^\ast)=\tfrac12\sum_z\max(p(z),q(z))=\tfrac{1+\TV(p,q)}2$, and
+$\mathrm{succ}(w)\le\tfrac{1+\TV(p,q)}2$ for every rule $w$ with values in
+$[0,1]$.
+\end{theorem}
+\begin{proof}
+Pointwise, $wp+(1-w)q\le w\max+(1-w)\max=\max(p,q)$, with equality for $w^\ast$.
+Moreover $\max(a,b)=\tfrac12(a+b+|a-b|)$, so
+$\tfrac12\sum\max=\tfrac14(1+1+2\TV)$.
+\end{proof}
+
+\begin{corollary}[\lean{collapse\_half}]
+If $d(M,M')=0$ then every rule succeeds with probability exactly $1/2$ under
+every policy.
+\end{corollary}
+\begin{proof}
+The two laws coincide, so $wp+(1-w)p=p$ and the success is $\tfrac12\sum p$.
+\end{proof}
+
+\section{Lighting the branches}
+
+Let $A(h)$ be the finite set of admitted actions at $h$ and $K(y\mid h,a)$
+the response weights. A history is \emph{retained} if every round $i$ uses an
+action in $A(h_{<i})$ and a response with $K(y_i\mid h_{<i},a_i)>0$. The
+layers are $\Lambda_0=\{\varnothing\}$ and
+$\Lambda_{t+1}=\{hay: h\in\Lambda_t,\ a\in A(h),\ K(y\mid h,a)>0\}$.
+
+\begin{lemma}[\lean{retained\_append\_iff}, \lean{retained\_take}]
+$h\,x$ is retained iff $h$ is retained and the round $x$ is admitted with
+positive weight at $h$. Prefixes of retained histories are retained.
+\end{lemma}
+
+\begin{theorem}[\lean{mem\_layer\_iff}]
+$\Lambda_t$ is exactly the set of retained histories of length $t$.
+\end{theorem}
+\begin{proof}
+Induction on $t$: a history of length $t+1$ is $h\,x$ with $|h|=t$, and the
+lemma splits retention into that of $h$ and the last round.
+\end{proof}
+
+\begin{theorem}[Shortest exit; \lean{shortest\_exit}]
+If some layer meets the complement of $U$, let $t^\ast$ be the first. Then
+some retained history of length $t^\ast$ lies outside $U$ with all proper
+prefixes in $U$, and every retained history outside $U$ has length at least
+$t^\ast$.
+\end{theorem}
+\begin{proof}
+Minimality of $t^\ast$ and the layer characterization give the lower bound.
+A proper prefix outside $U$ would be a shorter retained exit.
+\end{proof}
+
+\section{The exit value}
+
+With $k$ rounds remaining, $V_0(h)=\mathbf 1\{h\notin U\}$ and
+\[
+  V_{k+1}(h)=\begin{cases}
+    1, & h\notin U,\\
+    \max_{a\in A(h)}\sum_y K(y\mid h,a)\,V_k(hay), & h\in U,\ A(h)\ne\varnothing,\\
+    0, & h\in U,\ A(h)=\varnothing.
+  \end{cases}
+\]
+A deterministic adaptive policy $\pi$ is a map from histories to actions; it
+is admissible if $\pi(h)\in A(h)$ whenever $A(h)\ne\varnothing$. Its exit
+probability $P^\pi_k(h)$ obeys the same recursion with the maximum replaced by
+the action $\pi(h)$; histories are stopped upon first exit. This first-step
+recursion is the modelling choice of the formal layer.
+
+\begin{theorem}[\lean{value\_nonneg}, \lean{value\_le\_one},
+\lean{exitProb\_le\_value}]
+For nonnegative weights, $0\le V_k$ and $P^\pi_k\le V_k$ for every admissible
+$\pi$; for normalized weights, $V_k\le1$.
+\end{theorem}
+\begin{proof}
+Induction on $k$: the continuation sum is monotone in the continuation value,
+and the value of the chosen action is at most the maximum.
+\end{proof}
+
+\begin{theorem}[\lean{greedy\_admissible}, \lean{greedy\_attains},
+\lean{value\_optimal}]
+The greedy policy for horizon $N$, which at $h$ chooses an admitted action
+maximizing $\sum_yK(y\mid h,a)V_{N-|h|-1}(hay)$, is admissible and satisfies
+$P^{\mathrm{greedy}}_k(h)=V_k(h)$ whenever $|h|+k=N$. Hence $V_N(\varnothing)$
+is the optimal exit probability by time $N$ over admissible deterministic
+adaptive policies.
+\end{theorem}
+\begin{proof}
+Induction on $k$: children of $h$ have length $|h|+1$ and $k-1$ rounds
+remaining, so by induction the continuation of the greedy policy equals the
+continuation value, and the greedy action attains the maximum.
+\end{proof}
+
+Let $\mathrm{Reach}_0(h)$ be $h\notin U$, and $\mathrm{Reach}_{k+1}(h)$ be
+$h\notin U$ or some $a\in A(h)$ and $y$ with $K(y\mid h,a)>0$ satisfy
+$\mathrm{Reach}_k(hay)$.
+
+\begin{theorem}[\lean{value\_pos\_iff}, \lean{reach\_iff\_retained},
+\lean{value\_pos\_iff\_exit\_history}, \lean{greedy\_exits\_surely}]
+For nonnegative weights, $V_k(h)>0$ iff $\mathrm{Reach}_k(h)$. At the root,
+$V_k(\varnothing)>0$ iff some retained history of length at most $k$ lies
+outside $U$. If $V_N(\varnothing)=1$, the greedy policy exits with probability
+$1$.
+\end{theorem}
+\begin{proof}
+A maximum over a nonempty finite set is positive iff some term is; a sum of
+nonnegative terms is positive iff some term is; a product of nonnegative
+reals is positive iff both factors are. For the second claim, from a retained
+$g$, $\mathrm{Reach}_k(g)$ holds iff a retained extension of $g$ by at most
+$k$ rounds lies outside $U$: unfold one round, using the prefix lemma.
+\end{proof}
+
+\section{Two grooves with the same laws}
+
+A seed law $\mu$ on a finite set and an exit decoder $\varphi(s,a)\in\{0,1\}$
+for the two first actions $a\in\{0,1\}$ are \emph{exact} if
+$\Pr_\mu(\varphi(S,a)=1)=1/2$ for both $a$.
+
+\begin{theorem}[Theorem 3 of the note; \lean{two\_grooves}]
+\begin{enumerate}
+\item Every exact seed has $H(\mu)\ge1$ (\lean{groove\_entropy\_ge}).
+\item The fair bit with $\varphi(S,a)=S$ (shared) and with $\varphi(S,0)=S$,
+$\varphi(S,1)=1-S$ (anti) is exact, with entropy $1$.
+\item The probability that at least one branch exits is $1/2$ for the shared
+and $1$ for the anti realization (\lean{unionExit\_shared},
+\lean{unionExit\_anti}).
+\item A policy without access to $S$, choosing action $a$ with weights $\nu_a$,
+exits with probability $\sum_a\nu_a\cdot\tfrac12=\tfrac12$ under every exact
+realization (\lean{blind\_policy\_exit}).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The exit bit of action $0$ is a deterministic function of the seed with a fair
+law, and the entropy of a function is at most that of the seed
+(\lean{OneBitFriends.entropy\_ge\_one\_of\_fair\_reply}). The remaining items
+are finite computations on the fair bit, whose entropy is one
+(\lean{OneBitFriends.fair\_entropy}).
+\end{proof}
+
+\section{Feedback inside the loop}
+
+Let $E:\mathcal R\to\mathbb R^{\mathbb N}$ turn a record into an evidence
+stream and let $z^r_t$ be the orbit of $z_{t+1}=\rho z_t+g\tanh z_t+\beta e_t$
+from \lean{Love.lean} with $e=E(r)$ and initial state $z_0$
+(\lean{belief}).
+
+\begin{theorem}[\lean{eventProb\_eq}, \lean{belief\_law\_eq}]
+For a finite seed law $\mu$ on $\Omega$ and a record map $R:\Omega\to\mathcal
+R$ with $\mathcal R$ finite, the probability of any event $S$ on whole
+trajectories is $\Pr_\mu(z^{R}\in S)=\sum_r\Pr_\mu(R=r)\,\mathbf 1\{z^r\in S\}$.
+Hence two models with equal record laws give every event on belief
+trajectories the same probability.
+\end{theorem}
+\begin{proof}
+Insert $\sum_r\mathbf 1\{R(\omega)=r\}$ and exchange the two finite sums.
+\end{proof}
+
+\begin{corollary}[\lean{same\_record\_reconcile}]
+If $\rho,g,\beta\ge0$ and $\rho+g<1$, two readers of the same record with
+different initial states converge: $z^r_t-\tilde z^r_t\to0$.
+\end{corollary}
+
+\section{Scope}
+
+Proposition~1 and the finite causal Shannon sandwich of the note are existing
+results of the repository and are not restated. The identification of the
+recursive exit probability with the path-product law
+$P_\pi(h_N)=\prod_tK(y_t\mid h_t,\pi(h_t))$ is not restated in Lean. The
+GoldenSphere care condition enters only through the abstract admitted sets
+$A(h)$. No physical, gravitational or clinical interpretation is claimed.
+
+\end{document}
